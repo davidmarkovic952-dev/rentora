@@ -6,66 +6,9 @@
 <title>Rentora — Upravljanje nekretninama</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
-
-<!-- NAV -->
-<nav>
-  <span class="logo">Rent<span>ora</span></span>
-  <div class="nav-right">
-    <span class="nav-stat" id="navStat"></span>
-    <button class="nav-btn" onclick="openModal('add')">+ Nova nekretnina</button>
-  </div>
-</nav>
-
-<!-- HERO -->
-<div class="hero-strip">
-  <div class="hero-label">Upravljanje nekretninama</div>
-  <h1 class="hero-title">Vaš portfolio,<br>organizovan.</h1>
-  <p class="hero-sub">Pratite sve nekretnine, stanare, ugovore i prihode. Sve se čuva lokalno u vašem browseru.</p>
-  <div class="stats-row" id="statsRow"></div>
-  <div id="alerts"></div>
-</div>
-
-<!-- CONTENT -->
-<div class="content">
-  <!-- FILTER BAR -->
-  <div class="filter-bar">
-    <div id="statusFilters" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-    <div class="divider"></div>
-    <div id="typeFilters" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-    <input class="search-input" id="searchInput" placeholder="🔍 Pretraži..." oninput="renderAll()">
-    <select class="sort-select" onchange="setSort(this.value)">
-      <option value="newest">Najnovije</option>
-      <option value="rent-asc">Najam: rastuće</option>
-      <option value="rent-desc">Najam: opadajuće</option>
-      <option value="sqm">Površina</option>
-    </select>
-    <button class="add-btn-bar" onclick="openModal('add')">+ Dodaj</button>
-  </div>
-
-  <!-- GRID -->
-  <div class="grid" id="propertyGrid"></div>
-</div>
-
-<!-- MODAL OVERLAY -->
-<div class="overlay hidden" id="modalOverlay" onclick="closeModalIfBg(event)">
-  <div class="modal" id="modalBox" onclick="event.stopPropagation()">
-    <div id="modalContent"></div>
-  </div>
-</div>
-
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
-
-<!-- FOOTER -->
-<footer>
-  <span class="logo" style="font-size:1rem">Rent<span>ora</span></span>
-  <span>© 2025 Rentora — Property Management · Demo</span>
-  <span>HTML · CSS · localStorage</span>
-</footer>
-
-  <script type="module" src="/src/main.ts"></script>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

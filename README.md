@@ -17,11 +17,11 @@
 
 ```
 src/domain.ts    types and all business rules — pure functions, unit-tested
-src/main.ts      rendering and events; every user-provided value is HTML-escaped
+src/App.tsx      React UI — components for cards, filters, detail view and the property form
 src/seed.ts      demo portfolio
 ```
 
-v2 rewrote the single-file prototype into typed modules and fixed an XSS issue: names, addresses and notes were inserted into the page as raw HTML.
+v2 rewrote the single-file prototype into typed modules and fixed an XSS issue. v3 moves the UI to React components, so user input is never inserted as raw HTML.
 
 ## Run
 
@@ -35,7 +35,7 @@ CI runs tests and deploys `main` to GitHub Pages.
 
 ## Stack
 
-TypeScript · Vite · Vitest · GitHub Actions / Pages
+React 19 · TypeScript · Vite · Vitest · GitHub Actions / Pages
 
 ---
 
