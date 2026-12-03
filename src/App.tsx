@@ -56,35 +56,35 @@ export default function App() {
         </div>
       </nav>
 
-      <div className="hero-strip">
-        <div className="hero-label">Upravljanje nekretninama</div>
-        <h1 className="hero-title">Vaš portfolio,<br />organizovan.</h1>
-        <p className="hero-sub">Pratite sve nekretnine, stanare, ugovore i prihode. Sve se čuva lokalno u vašem browseru.</p>
-        <div className="stats-row">
-          {[
-            { n: stats.total, l: 'Ukupno' },
-            { n: `${stats.occupancyRate}%`, l: 'Popunjenost' },
-            { n: eur(stats.monthlyRevenue), l: 'Mesečni prihod' },
-            { n: eur(stats.vacancyLoss), l: 'Propušteno (prazne)' }
-          ].map(x => <div key={x.l}><div className="stat-num">{x.n}</div><div className="stat-label">{x.l}</div></div>)}
+      <section className="hero">
+        <div className="hero-copy">
+          <h1 className="hero-title">Vaš portfolio,<br /><em>na jednom pogledu.</em></h1>
+          <p className="hero-sub">Svaka zgrada dole je jedna vaša nekretnina. Upaljeni prozori su iznajmljeni stanovi, tamni čekaju stanara.</p>
         </div>
-        {alerts.length > 0 && (
-          <div style={{ marginTop: 22, color: '#1f1f1f' }}>
-            {alerts.map(a => {
-              const txt = a.kind === 'expired' ? `ugovor je istekao pre ${-a.days!} dana`
-                : a.kind === 'expiring' ? `ugovor ističe za ${a.days} dana` : 'iznajmljeno, ali nema datuma kraja ugovora';
-              const color = a.kind === 'expired' ? '#c0392b' : a.kind === 'expiring' ? '#b7791f' : '#6b7280';
-              return (
-                <div key={a.property.id} className="alert-row" style={{ borderLeftColor: color }}
-                  onClick={() => setModal({ mode: 'detail', id: a.property.id })}>
-                  ⚠️ <b>{a.property.name}</b> <span style={{ color }}>{txt}</span>
-                  {a.property.tenant && <span style={{ marginLeft: 'auto', color: '#888' }}>👤 {a.property.tenant}</span>}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+        <div className="hero-glass">
+          {[
+            { n: `${stats.occupancyRate}%`, l: 'popunjenost' },
+            { n: eur(stats.monthlyRevenue), l: 'mesečni prihod' },
+            { n: eur(stats.vacancyLoss), l: 'propušteno na praznim' }
+          ].map(x => <div key={x.l}><b>{x.n}</b><span>{x.l}</span></div>)}
+        </div>
+        <Skyline properties={properties} onOpen={id => setModal({ mode: 'detail', id })} />
+      </section>
+
+      {alerts.length > 0 && (
+        <div className="alerts">
+          {alerts.map(a => {
+            const txt = a.kind === 'expired' ? `ugovor je istekao pre ${-a.days!} dana`
+              : a.kind === 'expiring' ? `ugovor ističe za ${a.days} dana` : 'iznajmljeno, ali nema datuma kraja ugovora';
+            return (
+              <button key={a.property.id} className={`alert-row ${a.kind}`} onClick={() => setModal({ mode: 'detail', id: a.property.id })}>
+                <b>{a.property.name}</b> <span>{txt}</span>
+                {a.property.tenant && <span className="who">{a.property.tenant}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="content">
         <div className="filter-bar">
@@ -177,8 +177,8 @@ function StatusBadge({ status, className, style }: { status: Status; className?:
 function PropertyCard({ p, onOpen, onEdit, onDelete }: { p: Property; onOpen: () => void; onEdit: () => void; onDelete: () => void }) {
   return (
     <div className="card" onClick={onOpen}>
-      <div className="card-img" style={{ background: p.status === 'rented' ? '#fdf8ee' : 'var(--cream)' }}>
-        <span>{p.image}</span>
+      <div className={`card-img st-${p.status}`}>
+        <Facade p={p} />
         <StatusBadge status={p.status} className="card-badge" />
         {p.floor > 0 && <span className="card-floor">{p.floor}. sprat</span>}
       </div>
@@ -328,4 +328,66 @@ function PropertyForm({ initial, onSave, onClose }: { initial?: Property; onSave
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <div><label className="form-label">{label}</label>{children}</div>;
+}
+
+/* ---------- ilustracije iz podataka (SVG) ---------- */
+const WIN = { rented: '#f5c870', available: '#2a3a33', maintenance: '#e0715f' } as const;
+
+/** Silueta grada: jedna zgrada po nekretnini, visina po površini, prozori po statusu. */
+function Skyline({ properties, onOpen }: { properties: Property[]; onOpen: (id: string) => void }) {
+  const W = 1000, H = 260, gap = 14;
+  const list = properties.slice(0, 12);
+  const bw = list.length ? (W - gap * (list.length + 1)) / list.length : 0;
+  const maxSqm = Math.max(60, ...list.map(p => p.sqm));
+  return (
+    <svg className="skyline" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax meet" role="img" aria-label="Nekretnine kao zgrade: upaljeni prozori su iznajmljeni">
+      <defs>
+        <linearGradient id="bld" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#25352d" /><stop offset="1" stopColor="#16211b" /></linearGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="3" /></filter>
+      </defs>
+      {list.map((p, i) => {
+        const h = 90 + (p.sqm / maxSqm) * 160;
+        const x = gap + i * (bw + gap), y = H - h;
+        const cols = Math.max(2, Math.round(bw / 22)), rows = Math.max(2, Math.floor((h - 30) / 24));
+        const cw = (bw - 16) / cols;
+        const lit = WIN[p.status];
+        return (
+          <g key={p.id} className="bld" onClick={() => onOpen(p.id)} tabIndex={0} role="button" aria-label={`${p.name}, ${p.status === 'rented' ? 'iznajmljeno' : p.status === 'available' ? 'slobodno' : 'na održavanju'}`}
+            onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && onOpen(p.id)}>
+            <title>{p.name}</title>
+            <rect x={x} y={y} width={bw} height={h} rx="4" fill="url(#bld)" />
+            {p.type === 'house' && <path d={`M${x - 4} ${y + 2} L${x + bw / 2} ${y - 28} L${x + bw + 4} ${y + 2} Z`} fill="#25352d" />}
+            {Array.from({ length: rows * cols }, (_, k) => {
+              const r = Math.floor(k / cols), c = k % cols;
+              const on = p.status !== 'available' && (k * 7 + i * 3) % 5 !== 0;
+              return <rect key={k} x={x + 8 + c * cw + 3} y={y + 16 + r * 24} width={cw - 6} height="12" rx="2"
+                fill={on ? lit : WIN.available} filter={on && p.status === 'rented' ? undefined : undefined} opacity={on ? 1 : 0.9} />;
+            })}
+          </g>
+        );
+      })}
+      <rect x="0" y={H - 2} width={W} height="2" fill="#3a4a41" />
+    </svg>
+  );
+}
+
+/** Fasada na kartici — oblik po vrsti nekretnine, svetlo po statusu. */
+function Facade({ p }: { p: Property }) {
+  const lit = WIN[p.status];
+  const on = p.status !== 'available';
+  const win = (x: number, y: number, w = 22, h = 16) => <rect x={x} y={y} width={w} height={h} rx="2" fill={on ? lit : '#3b4b42'} />;
+  return (
+    <svg className="facade" viewBox="0 0 200 120" aria-hidden="true">
+      {p.type === 'house' ? (
+        <g><path d="M50 58 L100 22 L150 58 Z" fill="#203029" /><rect x="58" y="56" width="84" height="64" fill="#2a3b33" />{win(70, 70)}{win(108, 70)}<rect x="90" y="92" width="20" height="28" fill="#16211b" /></g>
+      ) : p.type === 'commercial' ? (
+        <g><rect x="40" y="40" width="120" height="80" fill="#2a3b33" /><rect x="40" y="40" width="120" height="10" fill="#c8a84b" />{win(50, 62, 46, 40)}{win(104, 62, 46, 40)}</g>
+      ) : p.type === 'room' || p.type === 'studio' ? (
+        <g><rect x="70" y="30" width="60" height="90" fill="#2a3b33" />{win(80, 42, 16)}{win(104, 42, 16)}{win(80, 66, 16)}{win(104, 66, 16)}{win(80, 90, 16)}{win(104, 90, 16)}</g>
+      ) : (
+        <g><rect x="45" y="14" width="110" height="106" fill="#2a3b33" />
+          {[0, 1, 2, 3].map(r => [0, 1, 2].map(c => <rect key={`${r}${c}`} x={57 + c * 32} y={26 + r * 22} width="22" height="14" rx="2" fill={on && (r + c) % 3 !== 1 ? lit : '#3b4b42'} />))}</g>
+      )}
+    </svg>
+  );
 }
